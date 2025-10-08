@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Accès — EliteTutos</title>
+  <style>
+    :root { --yellow:#ffdd00; --bg-a:rgba(0,0,0,0.7); --card:rgba(0,0,0,0.75); }
+    *{box-sizing:border-box;}
+    body {
+      margin:0;
+      font-family:Inter, Arial, sans-serif;
+      color:#fff;
+      background:#000;
+    }
+    header {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; padding:18px 20px; background:var(--bg-a); backdrop-filter:blur(4px);
+      position:sticky; top:0; z-index:50;
+    }
+    .brand { color:var(--yellow); font-size:1.5rem; font-weight:700; }
+    nav { display:flex; align-items:center; gap:12px; }
+    nav button {
+      background:transparent; border:2px solid var(--yellow); color:var(--yellow);
+      padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600;
+    }
+    nav button:hover { background:var(--yellow); color:#000; }
+
+    .pack-inline { display:flex; align-items:center; gap:8px; position:relative; }
+    .inline-form {
+      display:none; align-items:center; gap:8px;
+      background:rgba(0,0,0,0.6); padding:6px; border-radius:8px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.5);
+    }
+    .inline-form input {
+      width:120px; padding:6px 8px; border-radius:6px; border:none; outline:none; color:#fff;
+      background:rgba(255,255,255,0.06); text-align:center;
+    }
+    .inline-form button {
+      padding:6px 10px; border-radius:6px; border:none; cursor:pointer; background:var(--yellow); color:#000; font-weight:600;
+    }
+    .inline-error { color:#ff6b6b; font-size:0.9rem; display:none; margin-left:6px; }
+
+    .page { display:none; padding:36px 20px; animation:fadeIn .3s ease; }
+    .active { display:block; }
+    @keyframes fadeIn { from {opacity:0;transform:translateY(8px);} to {opacity:1;transform:none;} }
+
+    .search-box { display:flex; justify-content:center; margin:18px auto; max-width:420px; }
+    .search-box input { width:100%; padding:12px; border-radius:8px; border:none; outline:none; background:rgba(0,0,0,0.55); color:#fff; box-shadow:0 3px 10px rgba(0,0,0,0.4); }
+
+    .grid { display:flex; flex-wrap:wrap; gap:22px; justify-content:center; }
+    .card { width:280px; background:var(--card); border-radius:14px; padding:18px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+    .card img { width:100%; border-radius:10px; margin-bottom:12px; display:block; }
+    .card h3 { margin:8px 0 6px; font-size:1.05rem; color:var(--yellow); }
+    .card p { margin:0 0 10px; color:#ddd; font-size:0.95rem; }
+    .price { color:var(--yellow); font-weight:700; margin-bottom:10px; }
+    .action { background:linear-gradient(90deg,var(--yellow),#ffc500); border:none; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer; color:#111; }
+    .action:hover { transform:scale(1.03); box-shadow:0 8px 20px rgba(0,0,0,0.5); }
+
+    .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); align-items:center; justify-content:center; z-index:60; }
+    .modal iframe { width:86%; height:74%; border-radius:12px; border:none; }
+    .modal .close { position:absolute; right:20px; top:18px; font-size:28px; color:var(--yellow); cursor:pointer; }
+
+    /* PAGE D'ACCES */
+    #accessPage {
+      height:100vh;
+      display:flex; flex-direction:column; justify-content:center; align-items:center;
+      background:linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0.7)),
+      url('https://png.pngtree.com/thumb_back/fw800/background/20230524/pngtree-contemporary-authentic-3d-renderings-of-web-login-page-templates-image_2680563.jpg') no-repeat center/cover;
+      text-align:center;
+    }
+    #accessPage h1 { color:var(--yellow); font-size:2rem; margin-bottom:20px; }
+    #accessPage input {
+      padding:10px; border:none; border-radius:8px; text-align:center; font-size:1rem; outline:none;
+    }
+    #accessPage button {
+      margin-top:12px; padding:10px 18px; background:var(--yellow); color:#000; border:none; border-radius:8px; font-weight:700; cursor:pointer;
+    }
+    #accessError { color:#ff6b6b; margin-top:10px; display:none; }
+
+    @media(max-width:720px){
+      .card{width:90%;max-width:420px;}
+      .modal iframe{width:94%;height:78%;}
+      header{flex-direction:column;gap:10px;align-items:flex-start;padding:14px;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE D’ACCES -->
+  <div id="accessPage">
+    <h1>🔒 Accès sécurisé EliteTutos</h1>
+    <p>Entrez le mot de passe pour accéder au site :</p>
+    <input id="accessInput" type="password" placeholder="Mot de passe..." />
+    <button onclick="checkAccess()">Entrer</button>
+    <div id="accessError">Mot de passe incorrect ❌</div>
+  </div>
+
+  <!-- CONTENU DU SITE (masqué au départ) -->
+  <div id="siteContent" style="display:none;">
+    <header>
+      <div class="brand">EliteTutos</div>
+      <nav>
+        <button onclick="showPage('home')">🎓 Tutoriels</button>
+
+        <div class="pack-inline">
+          <button id="packToggleBtn" onclick="toggleInlineForm()">💼 Pack Premium</button>
+          <div id="inlineForm" class="inline-form">
+            <input id="navPassword" type="password" placeholder="Code RKOUTON" />
+            <button id="navSubmit">OK</button>
+            <span id="navError" class="inline-error">Mot de passe incorrect</span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section id="home" class="page active">
+        <h2 style="text-align:center;color:var(--yellow);margin:8px 0 18px;">Nos Tutoriels (français)</h2>
+        <div class="search-box"><input id="search" placeholder="Rechercher un tutoriel..."></div>
+        <div id="tutoContainer" class="grid"></div>
+      </section>
+
+      <section id="packs" class="page">
+        <h2 style="text-align:center;color:var(--yellow);margin-bottom:8px;">PACK BUSINESS 💼</h2>
+        <p style="text-align:center;color:#ccc;margin-bottom:18px;">Accès réservé — contenus premium</p>
+        <div id="packContainer" class="grid"></div>
+      </section>
+    </main>
+
+    <div id="modal" class="modal">
+      <span class="close" onclick="closeModal()">×</span>
+      <iframe id="tutoFrame" allow="autoplay; fullscreen"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const MAIN_PASSWORD = "DELTACHARLIE2004";
+    const PACK_PASSWORD = "RKOUTON";
+
+    /* --- Page d’accès --- */
+    function checkAccess(){
+      const val = document.getElementById("accessInput").value.trim();
+      const err = document.getElementById("accessError");
+      if(val === MAIN_PASSWORD){
+        document.getElementById("accessPage").style.display = "none";
+        document.getElementById("siteContent").style.display = "block";
+      } else {
+        err.style.display = "block";
+        setTimeout(()=>err.style.display="none",2000);
+      }
+    }
+
+    /* --- Tutoriels --- */
+    const tutos = [
+      { title:"HTML – Les bases du web", desc:"Cours HTML en français", thumb:"https://img.icons8.com/color/480/html-5.png", link:"https://www.youtube.com/embed/68oSyuKVjeU?autoplay=1" },
+      { title:"CSS – Crée des styles modernes", desc:"Cours CSS en français", thumb:"https://img.icons8.com/color/480/css3.png", link:"https://www.youtube.com/embed/iSWjmVcfQGg?autoplay=1" },
+      { title:"JavaScript – Interactif", desc:"Cours JS en français", thumb:"https://img.icons8.com/color/480/javascript.png", link:"https://www.youtube.com/embed/nf2XHSpI4WA?autoplay=1" },
+      { title:"PHP – Côté serveur", desc:"Cours PHP en français", thumb:"https://img.icons8.com/color/480/php.png", link:"https://www.youtube.com/embed/PlkHw7J3J2I?autoplay=1" },
+      { title:"SQLite – Bases de données légères", desc:"Cours SQLite en français", thumb:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/SQLite370.svg/512px-SQLite370.svg.png", link:"https://www.youtube.com/embed/fKZV8616TF8?autoplay=1" },
+      { title:"Introduction aux Bases de Données", desc:"Concepts fondamentaux en BDD", thumb:"https://img.icons8.com/color/480/database.png", link:"https://www.youtube.com/embed/h0nxCDiD-zg?autoplay=1" }
+    ];
+
+    const packs = [
+      { title:"MSN Messenger", desc:"Cours sur MSN Messenger", price:"—", img:"https://media.toucharger.com/download/315x188/chat-et-irc/8a86ce74-msn-messenger.jpg" },
+      { title:"Pack ULTIME de E-COMMERCE 2025 (13 COURS EN 1)", desc:"Formation complète e-commerce.", price:"8 000 FCFA", img:"https://img-c.udemycdn.com/course/240x135/4878144_2656_2.jpg" }
+    ];
+
+    function renderTutos(list){
+      const container = document.getElementById("tutoContainer");
+      container.innerHTML="";
+      list.forEach(t=>{
+        const card=document.createElement("div");
+        card.className="card";
+        card.innerHTML=`
+          <img src="${t.thumb}">
+          <h3>${t.title}</h3>
+          <p>${t.desc}</p>
+          <button class="action" onclick="openModal('${t.link}')">Voir le tuto</button>`;
+        container.appendChild(card);
+      });
+    }
+    renderTutos(tutos);
+
+    document.getElementById("search").addEventListener("input", e=>{
+      const term=e.target.value.toLowerCase();
+      renderTutos(tutos.filter(t=>t.title.toLowerCase().includes(term)||t.desc.toLowerCase().includes(term)));
+    });
+
+    function renderPacks(){
+      const cont=document.getElementById("packContainer");
+      cont.innerHTML="";
+      packs.forEach(p=>{
+        cont.innerHTML+=`
+          <div class="card">
+            <img src="${p.img}">
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+            <div class="price">${p.price}</div>
+            <button class="action">Découvrir</button>
+          </div>`;
+      });
+    }
+
+    function showPage(id){
+      document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo(0,0);
+    }
+
+    /* --- Modal --- */
+    const modal=document.getElementById("modal");
+    const frame=document.getElementById("tutoFrame");
+    function openModal(link){ frame.src=link; modal.style.display="flex"; }
+    function closeModal(){ modal.style.display="none"; frame.src=""; }
+
+    /* --- Protection Pack Premium --- */
+    const inlineForm=document.getElementById("inlineForm");
+    const navPassword=document.getElementById("navPassword");
+    const navError=document.getElementById("navError");
+
+    function toggleInlineForm(){
+      inlineForm.style.display = inlineForm.style.display==="flex" ? "none" : "flex";
+      navPassword.focus();
+    }
+    document.getElementById("navSubmit").addEventListener("click", checkPackPassword);
+    navPassword.addEventListener("keydown", e=>{ if(e.key==="Enter") checkPackPassword(); });
+
+    function checkPackPassword(){
+      const val=navPassword.value.trim();
+      if(val===PACK_PASSWORD){
+        inlineForm.style.display="none";
+        renderPacks();
+        showPage("packs");
+      } else {
+        navError.style.display="inline";
+        setTimeout(()=>navError.style.display="none",2000);
+      }
+    }
+  </script>
+</body>
+</html>
